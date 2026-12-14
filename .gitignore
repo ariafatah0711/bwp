@@ -1,0 +1,28 @@
+# Java build outputs
+*.class
+bin/
+out/
+build/
+target/
+*.jar
+!lib/*.jar
+
+# IDE configuration & private files
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+nbproject/private/
+
+# Environment & local DB credentials
+.env
+db.properties
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
