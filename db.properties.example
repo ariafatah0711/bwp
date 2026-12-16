@@ -1,0 +1,4 @@
+# Salin file ini menjadi "db.properties" di root project (sudah di-ignore di .gitignore)
+db.url=jdbc:postgresql://localhost:5432/bodyweight_planner
+db.user=postgres
+db.password=postgres

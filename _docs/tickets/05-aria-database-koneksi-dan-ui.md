@@ -12,20 +12,17 @@ Menyiapkan fondasi proyek dan database PostgreSQL (ERD, `schema.sql`, `DatabaseC
 ### Fase 1 — ERD & Setup Repo
 - [x] Buat struktur folder repositori (`_docs/`, `database/`, `lib/`, `src/com/bodyweightplanner/`)
 - [x] Susun dokumen PRD (`_docs/PRD.md`) dan tiket masing-masing anggota
-- [ ] Finalisasi diagram ERD (6 tabel PostgreSQL) dan simpan di `_docs/diagrams/`
-- [ ] Inisialisasi Git & push struktur awal ke GitHub
+- [x] Finalisasi diagram ERD (6 tabel PostgreSQL) dan simpan di `_docs/diagrams/` (`_docs/diagrams/erd.md`)
+- [x] Inisialisasi Git & push struktur awal ke GitHub
 
 ### Fase 2 — `schema.sql` & `DatabaseConnection`
-- [ ] Buat `database/schema.sql` (6 `CREATE TABLE` + `INSERT` data dummy `foods` dan `workouts`)
+- [x] Buat `database/schema.sql` (6 `CREATE TABLE` + `INSERT` data dummy `foods`, `workouts`, dan sample data)
 - [ ] Uji eksekusi `schema.sql` di PostgreSQL lokal
-- [ ] Buat `DatabaseConnection.java` (Singleton JDBC PostgreSQL) di `src/com/bodyweightplanner/config/DatabaseConnection.java`
+- [x] Buat `DatabaseConnection.java` (Singleton JDBC PostgreSQL) di `src/com/bodyweightplanner/config/DatabaseConnection.java`
 
 ### Fase 4 — Integrasi UI Utama (`MainApp`) & Uji End-to-End
-- [ ] Bangun `MainApp.java` di `src/com/bodyweightplanner/ui/MainApp.java` mencakup alur:
-  - Step 1: Profil & Hitung Kalori
-  - Step 2: Rencana Makan & Cek Budget
-  - Step 3: Jadwal Workout Mingguan
-  - Step 4: Dashboard Ringkasan Harian
+- [x] Bangun prototipe awal `MainApp.java` di `src/com/bodyweightplanner/ui/MainApp.java` mencakup alur Step 1–4
+- [ ] Hubungkan `MainApp.java` dengan kelas Model, DAO, & Service milik Rafan, Deni, Andrean, dan Haidar
 - [ ] Lakukan uji coba End-to-End bersama seluruh tim dan perbaiki bug (FK, tipe data, validasi UI)
 
 ### Fase 5 — Dokumentasi Akhir

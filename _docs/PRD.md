@@ -24,7 +24,7 @@
 - Sistem menghitung kebutuhan kalori harian (`target_kalori_harian`) secara otomatis menggunakan rumus **BMR/TDEE** yang disesuaikan dengan `tipe_goal`.
 
 ### Step 2 — Rencana Makan & Cek Budget
-- Pengguna memilih makanan lokal dari katalog (misalnya nasi, telur, tempe, dada ayam) untuk dimasukkan ke jadwal makan (**Sarapan**, **Makan Siang**, **Makan Malam**) beserta jumlah porsinya.
+- Pengguna memilih makanan lokal dari katalog (misalnya nasi, telur, tempe, dada ayam) untuk dimasukkan ke jadwal makan (**Sarapan**, **Makan Siang**, **Makan Malam**, **Camilan**) beserta jumlah porsinya.
 - Sistem menjumlahkan `total_kalori` dan `total_biaya` pada tanggal rencana makan tersebut.
 - **Validasi Budget:** Jika `total_biaya` melebihi `budget_makan_harian` milik user, sistem menampilkan peringatan/validasi agar pengguna dapat menyesuaikan pilihan makanan atau porsi.
 
@@ -75,6 +75,7 @@ erDiagram
         DOUBLE tinggi_badan
         INT umur
         VARCHAR jenis_kelamin
+        VARCHAR tingkat_aktivitas
         NUMERIC budget_makan_harian
         VARCHAR tipe_goal
         DOUBLE target_kalori_harian
@@ -137,7 +138,8 @@ erDiagram
    - `berat_badan` (`DOUBLE PRECISION`, NOT NULL) — dalam kg
    - `tinggi_badan` (`DOUBLE PRECISION`, NOT NULL) — dalam cm
    - `umur` (`INTEGER`, NOT NULL)
-   - `jenis_kelamin` (`VARCHAR(20)`) — opsional/direkomendasikan untuk rumus BMR (misal `'L'` / `'P'`)
+   - `jenis_kelamin` (`VARCHAR(10)`, NOT NULL, DEFAULT `'L'`) — `'L'` atau `'P'` untuk rumus BMR
+   - `tingkat_aktivitas` (`VARCHAR(30)`, NOT NULL, DEFAULT `'Sedang'`) — `'Sedentari'`, `'Ringan'`, `'Sedang'`, `'Berat'`, `'Sangat Berat'`
    - `budget_makan_harian` (`NUMERIC(12,2)`, NOT NULL) — dalam Rupiah
    - `tipe_goal` (`VARCHAR(20)`, NOT NULL) — `'Bulking'`, `'Cutting'`, `'Maintain'`
    - `target_kalori_harian` (`DOUBLE PRECISION`, NOT NULL)
@@ -156,15 +158,16 @@ erDiagram
 3. **`meal_plans`** (Header Rencana Makan Harian)
    - `id` (`SERIAL`, Primary Key)
    - `user_id` (`INTEGER`, FK -> `users(id)`)
-   - `tanggal` (`DATE`, NOT NULL)
+   - `tanggal` (`DATE`, NOT NULL, DEFAULT `CURRENT_DATE`)
    - `total_kalori` (`DOUBLE PRECISION`, DEFAULT `0`)
    - `total_biaya` (`NUMERIC(12,2)`, DEFAULT `0`)
+   - Constraint: `UNIQUE (user_id, tanggal)`
 
 4. **`meal_plan_items`** (Detail Item Makanan per Waktu Makan)
    - `id` (`SERIAL`, Primary Key)
    - `meal_plan_id` (`INTEGER`, FK -> `meal_plans(id)`)
    - `food_id` (`INTEGER`, FK -> `foods(id)`)
-   - `waktu_makan` (`VARCHAR(30)`, NOT NULL) — `'Sarapan'`, `'Makan Siang'`, `'Makan Malam'`
+   - `waktu_makan` (`VARCHAR(30)`, NOT NULL) — `'Sarapan'`, `'Makan Siang'`, `'Makan Malam'`, `'Camilan'`
    - `jumlah_porsi` (`DOUBLE PRECISION`, NOT NULL, DEFAULT `1`)
 
 5. **`workouts`** (Master Data Gerakan Workout)
@@ -181,7 +184,7 @@ erDiagram
    - `workout_id` (`INTEGER`, FK -> `workouts(id)`)
    - `hari` (`VARCHAR(20)`, NOT NULL) — `'Senin'` s.d. `'Minggu'`
    - `jumlah_set` (`INTEGER`, NOT NULL, DEFAULT `3`)
-   - `repetisi` (`INTEGER`, NOT NULL, DEFAULT `10`)
+   - `repetisi` (`INTEGER`, NOT NULL, DEFAULT `10`, `CHECK (repetisi >= 0)`) — boleh `0` untuk gerakan berbasis durasi seperti Plank
    - `durasi_menit` (`INTEGER`, NOT NULL, DEFAULT `15`)
    - `status_selesai` (`BOOLEAN`, NOT NULL, DEFAULT `FALSE`)
 

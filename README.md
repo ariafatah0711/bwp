@@ -50,16 +50,26 @@ pbo_project_uas/
 
 ---
 
-## Diagram Sistem *(Dilengkapi pada Fase 1 & Fase 5)*
+## Diagram Sistem
 
-- **ERD (PostgreSQL - 6 Tabel):** *(akan ditambahkan di `_docs/diagrams/` pada Fase 1)*
+- **ERD (PostgreSQL - 6 Tabel):** [_docs/diagrams/erd.md](_docs/diagrams/erd.md)
 - **Class Diagram (UML):** *(akan ditambahkan di `_docs/diagrams/` pada Fase 5)*
 
 ---
 
-## Cara Menjalankan Aplikasi *(Dilengkapi pada Fase 2 & Fase 4)*
+## Cara Menjalankan Aplikasi
 
-1. Pastikan **Java (JDK 21)** dan **PostgreSQL** sudah terpasang.
-2. Letakkan driver **PostgreSQL JDBC (`.jar`)** di folder `lib/` (lihat `lib/README.md`).
-3. Jalankan skrip `database/schema.sql` di PostgreSQL untuk membuat 6 tabel dan data awal *(tersedia di Fase 2)*.
-4. Konfigurasikan koneksi di `DatabaseConnection` *(tersedia di Fase 2)*, lalu jalankan `MainApp` *(tersedia di Fase 4)*.
+1. Pastikan **Java (JDK 21)** dan **PostgreSQL** sudah terpasang dan layanan PostgreSQL sedang berjalan.
+2. Letakkan driver **PostgreSQL JDBC (`.jar`)** di folder `lib/` (lihat [lib/README.md](lib/README.md)).
+3. Buat database dan jalankan skrip skema + data awal:
+   ```powershell
+   createdb -U postgres bodyweight_planner
+   psql -U postgres -d bodyweight_planner -f database/schema.sql
+   ```
+4. Salin `db.properties.example` menjadi `db.properties` lalu sesuaikan `db.url`, `db.user`, dan `db.password` lokal Anda.
+5. Compile dan uji koneksi atau jalankan prototipe GUI `MainApp`:
+   ```powershell
+   javac -d bin src\com\bodyweightplanner\config\DatabaseConnection.java src\com\bodyweightplanner\ui\MainApp.java
+   java -cp "bin;lib\*" com.bodyweightplanner.config.DatabaseConnection
+   java -cp "bin;lib\*" com.bodyweightplanner.ui.MainApp
+   ```
