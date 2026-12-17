@@ -1,0 +1,3 @@
+db.url=jdbc:postgresql://localhost:5432/bodyweight_planner
+db.user=postgres
+db.password=your_password_here
