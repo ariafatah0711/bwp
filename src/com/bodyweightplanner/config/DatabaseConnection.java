@@ -20,7 +20,7 @@ public final class DatabaseConnection {
 
     private static final String DEFAULT_URL = "jdbc:postgresql://localhost:5432/bodyweight_planner";
     private static final String DEFAULT_USER = "postgres";
-    private static final String DEFAULT_PASSWORD = "postgres";
+    private static final String DEFAULT_PASSWORD = "deni123";
     private static final String DRIVER_CLASS = "org.postgresql.Driver";
     private static final String CONFIG_FILE = "db.properties";
 

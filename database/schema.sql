@@ -103,8 +103,8 @@ INSERT INTO foods (nama_makanan, harga_estimasi, kalori, protein, karbo, lemak, 
 ('Oatmeal',             5000.00, 150.0,  5.0, 27.0,  3.0, '1 mangkuk (40g kering)'),
 ('Susu UHT Low Fat',    7500.00, 130.0,  8.0, 12.0,  5.0, '1 kotak (250ml)'),
 ('Roti Gandum',         4500.00, 138.0,  5.6, 24.0,  2.2, '2 lembar'),
-('Kacang Tanah Rebus',  4000.00, 160.0,  7.0,  6.0, 13.0, '1 genggam (50g)');
-
+('Kacang Tanah Rebus',  4000.00, 160.0,  7.0,  6.0, 13.0, '1 genggam (50g)'),
+('Telur Dadar Warung', 5000.00, 135, 6.0, 0.6, 5.3, 1 Butir);
 -- ============================================================================
 -- Seed Data Dummy: Katalog Workout Umum (10 gerakan)
 -- ============================================================================
@@ -136,6 +136,7 @@ INSERT INTO meal_plan_items (meal_plan_id, food_id, waktu_makan, jumlah_porsi) V
 (1, 5,  'Makan Siang', 1.0),
 (1, 3,  'Makan Malam', 1.0),
 (1, 7,  'Makan Malam', 1.0);
+
 
 INSERT INTO workout_schedules (user_id, workout_id, hari, jumlah_set, repetisi, durasi_menit, status_selesai) VALUES
 (1, 1, 'Senin', 3, 12, 15, TRUE),
