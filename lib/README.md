@@ -1,6 +1,8 @@
 # Library Dependencies (`lib/`)
 
-Letakkan file driver **PostgreSQL JDBC** (`.jar`), misalnya `postgresql-42.7.x.jar`, di dalam folder ini jika proyek belum menggunakan Maven atau Gradle.
+Seluruh library eksternal `.jar` yang digunakan aplikasi (otomatis terbaca lewat `-cp "lib/*"`):
 
-- Unduh dari situs resmi PostgreSQL JDBC: https://jdbc.postgresql.org/download/
-- Tambahkan file `.jar` tersebut ke *Classpath / Module Libraries* di IDE (IntelliJ IDEA, NetBeans, atau VS Code).
+- **`postgresql-42.7.14.jar`** — Driver JDBC PostgreSQL resmi (https://jdbc.postgresql.org/download/).
+- **`flatlaf-3.8.jar`** — Library open-source Java Swing Look & Feel modern (Apache 2.0, https://www.formdev.com/flatlaf/).
+
+Di **IntelliJ IDEA**, tambahkan kedua file `.jar` ini (atau seluruh folder `lib/`) melalui **Project Structure → Modules → Dependencies**.

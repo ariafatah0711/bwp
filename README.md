@@ -40,6 +40,7 @@ pbo_project_uas/
 ├── database/
 │   └── schema.sql              # DDL 6 tabel + seed data (>=5 baris per tabel)
 ├── lib/
+│   ├── flatlaf-3.8.jar         # Look & Feel modern open-source (FlatLaf)
 │   ├── postgresql-42.7.14.jar  # Driver JDBC PostgreSQL
 │   └── README.md
 ├── src/com/bodyweightplanner/
@@ -49,6 +50,8 @@ pbo_project_uas/
 │   ├── model/                  # BaseEntity, CatalogItem, User, Food, MealPlan, MealPlanItem, Workout, WorkoutSchedule
 │   ├── service/                # UserService, NutritionService, WorkoutService, ReportService
 │   ├── ui/                     # MainApp (GUI Java Swing 7 halaman)
+│   │   ├── theme/              # AppTheme (FlatLaf setup, token warna & tipografi)
+│   │   └── components/         # Komponen reusable (KpiCard, RoundedPanel, SidebarNavButton, StatusBadgeRenderer, AlertBanner, UIHelper)
 │   └── util/                   # KoneksiDB (facade util JDBC)
 ├── docker-compose.yml          # Opsi menjalankan PostgreSQL via Docker
 ├── .env.example                # Template konfigurasi koneksi (.env / Docker)
@@ -101,7 +104,7 @@ java -cp "bin;lib\*" com.bodyweightplanner.ui.MainApp
 ### Menjalankan dari IntelliJ IDEA
 1. Buka folder `pbo_project_uas` sebagai project di IntelliJ IDEA (SDK **JDK 21**).
 2. Tandai folder `src` sebagai **Sources Root**.
-3. Tambahkan `lib/postgresql-42.7.14.jar` ke **Project Structure → Modules → Dependencies** (atau **Libraries**).
+3. Tambahkan seluruh `.jar` di folder `lib/` (`postgresql-42.7.14.jar` dan `flatlaf-3.8.jar`) ke **Project Structure → Modules → Dependencies**.
 4. Pastikan `db.properties` sudah ada di root project dan PostgreSQL berjalan.
 5. Jalankan `MainApp.main()` di `src/com/bodyweightplanner/ui/MainApp.java`.
 
