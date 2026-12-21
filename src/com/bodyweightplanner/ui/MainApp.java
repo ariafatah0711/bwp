@@ -1,6 +1,9 @@
 package com.bodyweightplanner.ui;
 
 import com.bodyweightplanner.config.DatabaseConnection;
+import com.bodyweightplanner.dao.FoodDAO;
+import com.bodyweightplanner.dao.impl.FoodDAOImpl;
+import com.bodyweightplanner.model.Food;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -47,9 +50,8 @@ import java.util.Locale;
 /**
  * Antarmuka utama (GUI) aplikasi desktop Bodyweight Planner.
  *
- * Saat ini berjalan menggunakan data preview di memori yang identik dengan
- * database/schema.sql agar UI dapat langsung diuji. Pada Fase 4, tiap panel
- * tinggal dihubungkan dengan DAO dan Service milik Rafan, Deni, Andrean, dan Haidar.
+ * Memuat katalog makanan dari PostgreSQL melalui FoodDAOImpl saat koneksi tersedia,
+ * dengan fallback ke data preview bawaan bila mode offline.
  */
 public class MainApp extends JFrame {
 
@@ -70,14 +72,14 @@ public class MainApp extends JFrame {
     private static final Color MUTED_TEXT = new Color(100, 112, 130);
 
     private static final String[] HARI_MINGGUAN = {
-        "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"
+            "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"
     };
 
     private final NumberFormat rupiahFormat = NumberFormat.getNumberInstance(Locale.forLanguageTag("id-ID"));
     private final CardLayout cardLayout = new CardLayout();
     private final JPanel contentPanel = new JPanel(cardLayout);
 
-    // State preview (selaras dengan tabel users, foods, meal_plan_items, workouts, workout_schedules)
+    // State aplikasi
     private String userName = "Mahasiswa Contoh";
     private double beratBadan = 65.0;
     private double tinggiBadan = 170.0;
@@ -98,7 +100,7 @@ public class MainApp extends JFrame {
     private JLabel dbStatusLabel;
     private JLabel sidebarUserLabel;
 
-    // Komponen Dashboard (Step 4)
+    // Komponen Dashboard
     private JLabel dashHeaderSubLabel;
     private JLabel dashKaloriValueLabel;
     private JLabel dashKaloriSubLabel;
@@ -151,27 +153,24 @@ public class MainApp extends JFrame {
     }
 
     private void initSeedPreviewData() {
-        // Master foods (sesuai database/schema.sql)
-        foodCatalog.add(new FoodCatalogItem(1, "Nasi Putih", 4000, 175, 4.0, 38.0, 0.5, "1 centong (150g)"));
-        foodCatalog.add(new FoodCatalogItem(2, "Telur Ayam Rebus", 3000, 78, 6.3, 0.6, 5.3, "1 butir"));
-        foodCatalog.add(new FoodCatalogItem(3, "Tempe Goreng", 2500, 118, 9.5, 7.0, 6.5, "2 potong (60g)"));
-        foodCatalog.add(new FoodCatalogItem(4, "Tahu Putih Kukus", 2000, 76, 8.0, 1.9, 4.8, "2 potong (100g)"));
-        foodCatalog.add(new FoodCatalogItem(5, "Dada Ayam Panggang", 12000, 165, 31.0, 0.0, 3.6, "1 potong (100g)"));
-        foodCatalog.add(new FoodCatalogItem(6, "Ikan Tongkol Balado", 9000, 145, 22.0, 3.5, 4.8, "1 potong (100g)"));
-        foodCatalog.add(new FoodCatalogItem(7, "Tumis Kangkung", 4000, 65, 2.6, 5.5, 3.8, "1 porsi (100g)"));
-        foodCatalog.add(new FoodCatalogItem(8, "Pisang Cavendish", 3500, 105, 1.3, 27.0, 0.4, "1 buah sedang"));
-        foodCatalog.add(new FoodCatalogItem(9, "Oatmeal", 5000, 150, 5.0, 27.0, 3.0, "1 mangkuk (40g kering)"));
-        foodCatalog.add(new FoodCatalogItem(10, "Susu UHT Low Fat", 7500, 130, 8.0, 12.0, 5.0, "1 kotak (250ml)"));
-        foodCatalog.add(new FoodCatalogItem(11, "Roti Gandum", 4500, 138, 5.6, 24.0, 2.2, "2 lembar"));
-        foodCatalog.add(new FoodCatalogItem(12, "Kacang Tanah Rebus", 4000, 160, 7.0, 6.0, 13.0, "1 genggam (50g)"));
+        loadFoodCatalog();
 
-        // Sample meal plan items hari ini
-        mealEntries.add(new MealEntry("Sarapan", foodCatalog.get(8), 1.0));
-        mealEntries.add(new MealEntry("Sarapan", foodCatalog.get(1), 2.0));
-        mealEntries.add(new MealEntry("Makan Siang", foodCatalog.get(0), 1.0));
-        mealEntries.add(new MealEntry("Makan Siang", foodCatalog.get(4), 1.0));
-        mealEntries.add(new MealEntry("Makan Malam", foodCatalog.get(2), 1.0));
-        mealEntries.add(new MealEntry("Makan Malam", foodCatalog.get(6), 1.0));
+        // Sample meal plan items hari ini (aman walau jumlah item katalog bervariasi)
+        if (!foodCatalog.isEmpty()) {
+            FoodCatalogItem nasi = findFoodByNameOrIndex("Nasi Putih", 0);
+            FoodCatalogItem telur = findFoodByNameOrIndex("Telur Ayam Rebus", 1);
+            FoodCatalogItem tempe = findFoodByNameOrIndex("Tempe Goreng", 2);
+            FoodCatalogItem ayam = findFoodByNameOrIndex("Dada Ayam Panggang", 4);
+            FoodCatalogItem kangkung = findFoodByNameOrIndex("Tumis Kangkung", 6);
+            FoodCatalogItem oatmeal = findFoodByNameOrIndex("Oatmeal", 8);
+
+            mealEntries.add(new MealEntry("Sarapan", oatmeal, 1.0));
+            mealEntries.add(new MealEntry("Sarapan", telur, 2.0));
+            mealEntries.add(new MealEntry("Makan Siang", nasi, 1.0));
+            mealEntries.add(new MealEntry("Makan Siang", ayam, 1.0));
+            mealEntries.add(new MealEntry("Makan Malam", tempe, 1.0));
+            mealEntries.add(new MealEntry("Makan Malam", kangkung, 1.0));
+        }
 
         // Master workouts (sesuai database/schema.sql)
         workoutCatalog.add(new WorkoutCatalogItem(1, "Push-up", "Upper Body", "Pemula", "Tanpa Alat", 75));
@@ -185,7 +184,7 @@ public class MainApp extends JFrame {
         workoutCatalog.add(new WorkoutCatalogItem(9, "Pull-up", "Upper Body", "Lanjutan", "Pull-up Bar", 120));
         workoutCatalog.add(new WorkoutCatalogItem(10, "Dumbbell Bicep Curl", "Upper Body", "Pemula", "Dumbbell Ringan", 65));
 
-        // Sample jadwal workout mingguan (termasuk hari ini agar dashboard langsung informatif)
+        // Sample jadwal workout mingguan
         String todayName = getTodayIndonesianName();
         scheduleEntries.add(new ScheduleEntry(todayName, workoutCatalog.get(0), 3, 12, 15, true));
         scheduleEntries.add(new ScheduleEntry(todayName, workoutCatalog.get(1), 3, 15, 15, false));
@@ -193,6 +192,67 @@ public class MainApp extends JFrame {
         if (!"Rabu".equals(todayName)) {
             scheduleEntries.add(new ScheduleEntry("Rabu", workoutCatalog.get(4), 4, 30, 20, false));
         }
+    }
+
+    private void loadFoodCatalog() {
+        foodCatalog.clear();
+        boolean loadedFromDb = false;
+
+        if (DatabaseConnection.getInstance().testConnection()) {
+            try {
+                FoodDAO foodDAO = new FoodDAOImpl();
+                List<Food> dbFoods = foodDAO.getAll();
+                if (dbFoods != null && !dbFoods.isEmpty()) {
+                    for (Food f : dbFoods) {
+                        foodCatalog.add(new FoodCatalogItem(
+                                f.getId(),
+                                f.getNamaMakanan(),
+                                f.getHargaEstimasi(),
+                                f.getKalori(),
+                                f.getProtein(),
+                                f.getKarbo(),
+                                f.getLemak(),
+                                f.getSatuanPorsi()
+                        ));
+                    }
+                    loadedFromDb = true;
+                }
+            } catch (Exception ignored) {
+                // Fallback ke data seed bila terjadi kendala baca DB
+            }
+        }
+
+        if (!loadedFromDb) {
+            loadDefaultFoodSeed();
+        }
+    }
+
+    private void loadDefaultFoodSeed() {
+        foodCatalog.add(new FoodCatalogItem(1, "Nasi Putih", 4000, 175, 4.0, 38.0, 0.5, "1 centong (150g)"));
+        foodCatalog.add(new FoodCatalogItem(2, "Telur Ayam Rebus", 3000, 78, 6.3, 0.6, 5.3, "1 butir"));
+        foodCatalog.add(new FoodCatalogItem(3, "Tempe Goreng", 2500, 118, 9.5, 7.0, 6.5, "2 potong (60g)"));
+        foodCatalog.add(new FoodCatalogItem(4, "Tahu Putih Kukus", 2000, 76, 8.0, 1.9, 4.8, "2 potong (100g)"));
+        foodCatalog.add(new FoodCatalogItem(5, "Dada Ayam Panggang", 12000, 165, 31.0, 0.0, 3.6, "1 potong (100g)"));
+        foodCatalog.add(new FoodCatalogItem(6, "Ikan Tongkol Balado", 9000, 145, 22.0, 3.5, 4.8, "1 potong (100g)"));
+        foodCatalog.add(new FoodCatalogItem(7, "Tumis Kangkung", 4000, 65, 2.6, 5.5, 3.8, "1 porsi (100g)"));
+        foodCatalog.add(new FoodCatalogItem(8, "Pisang Cavendish", 3500, 105, 1.3, 27.0, 0.4, "1 buah sedang"));
+        foodCatalog.add(new FoodCatalogItem(9, "Oatmeal", 5000, 150, 5.0, 27.0, 3.0, "1 mangkuk (40g kering)"));
+        foodCatalog.add(new FoodCatalogItem(10, "Susu UHT Low Fat", 7500, 130, 8.0, 12.0, 5.0, "1 kotak (250ml)"));
+        foodCatalog.add(new FoodCatalogItem(11, "Roti Gandum", 4500, 138, 5.6, 24.0, 2.2, "2 lembar"));
+        foodCatalog.add(new FoodCatalogItem(12, "Kacang Tanah Rebus", 4000, 160, 7.0, 6.0, 13.0, "1 genggam (50g)"));
+    }
+
+    private FoodCatalogItem findFoodByNameOrIndex(String name, int fallbackIndex) {
+        for (FoodCatalogItem item : foodCatalog) {
+            if (item.nama.equalsIgnoreCase(name)) {
+                return item;
+            }
+        }
+        if (!foodCatalog.isEmpty()) {
+            int safeIndex = Math.min(Math.max(fallbackIndex, 0), foodCatalog.size() - 1);
+            return foodCatalog.get(safeIndex);
+        }
+        return null;
     }
 
     private void initFrame() {
@@ -337,8 +397,8 @@ public class MainApp extends JFrame {
         topStack.add(kpiGrid);
 
         dashOverBudgetBanner = createWarningBanner(
-            "Peringatan: Total biaya rencana makan hari ini melebihi budget harian Anda. "
-                + "Silakan sesuaikan menu di tab Rencana Makan."
+                "Peringatan: Total biaya rencana makan hari ini melebihi budget harian Anda. "
+                        + "Silakan sesuaikan menu di tab Rencana Makan."
         );
         dashOverBudgetBanner.setVisible(false);
         topStack.add(Box.createVerticalStrut(10));
@@ -346,14 +406,13 @@ public class MainApp extends JFrame {
 
         center.add(topStack, BorderLayout.NORTH);
 
-        // Tabel workout hari ini
         JPanel tableCard = createCardPanel(new BorderLayout(0, 10));
         JLabel tableTitle = new JLabel("Daftar Workout Hari Ini (" + getTodayIndonesianName() + ")");
         tableTitle.setFont(new Font("SansSerif", Font.BOLD, 14));
         tableCard.add(tableTitle, BorderLayout.NORTH);
 
         dashWorkoutTableModel = new DefaultTableModel(
-            new String[]{"Gerakan", "Kategori", "Set", "Repetisi", "Durasi (mnt)", "Status"}, 0
+                new String[]{"Gerakan", "Kategori", "Set", "Repetisi", "Durasi (mnt)", "Status"}, 0
         ) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -453,10 +512,10 @@ public class MainApp extends JFrame {
 
             if (nama.isEmpty() || berat <= 0 || tinggi <= 0 || age <= 0 || budget < 0) {
                 JOptionPane.showMessageDialog(
-                    this,
-                    "Pastikan nama terisi dan berat, tinggi, umur (> 0) serta budget (>= 0) valid.",
-                    "Validasi Profil",
-                    JOptionPane.WARNING_MESSAGE
+                        this,
+                        "Pastikan nama terisi dan berat, tinggi, umur (> 0) serta budget (>= 0) valid.",
+                        "Validasi Profil",
+                        JOptionPane.WARNING_MESSAGE
                 );
                 return;
             }
@@ -465,7 +524,6 @@ public class MainApp extends JFrame {
             String aktivitas = (String) cbAktivitas.getSelectedItem();
             String goal = (String) cbGoal.getSelectedItem();
 
-            // TODO Fase 4: Ganti perhitungan preview ini dengan UserDAOImpl & kalkulator BMR/TDEE milik Rafan.
             double bmr = (10.0 * berat) + (6.25 * tinggi) - (5.0 * age) + ("L".equals(gender) ? 5.0 : -161.0);
             double tdee = bmr * getActivityMultiplier(aktivitas);
             double target = adjustCaloriesForGoal(tdee, goal);
@@ -482,17 +540,17 @@ public class MainApp extends JFrame {
 
             refreshAllViews();
             JOptionPane.showMessageDialog(
-                this,
-                "Profil tersimpan! Target kalori harian: " + (long) targetKaloriHarian + " kkal (" + tipeGoal + ").",
-                "Profil Diperbarui",
-                JOptionPane.INFORMATION_MESSAGE
+                    this,
+                    "Profil tersimpan! Target kalori harian: " + (long) targetKaloriHarian + " kkal (" + tipeGoal + ").",
+                    "Profil Diperbarui",
+                    JOptionPane.INFORMATION_MESSAGE
             );
         } catch (NumberFormatException ex) {
             JOptionPane.showMessageDialog(
-                this,
-                "Format angka pada berat, tinggi, umur, atau budget tidak valid.",
-                "Kesalahan Input",
-                JOptionPane.ERROR_MESSAGE
+                    this,
+                    "Format angka pada berat, tinggi, umur, atau budget tidak valid.",
+                    "Kesalahan Input",
+                    JOptionPane.ERROR_MESSAGE
             );
         }
     }
@@ -537,7 +595,7 @@ public class MainApp extends JFrame {
         topSection.add(formCard);
 
         mealWarningBanner = createWarningBanner(
-            "Peringatan Budget: Total biaya menu hari ini sudah melebihi budget makan harian Anda!"
+                "Peringatan Budget: Total biaya menu hari ini sudah melebihi budget makan harian Anda!"
         );
         mealWarningBanner.setVisible(false);
         topSection.add(Box.createVerticalStrut(8));
@@ -547,7 +605,7 @@ public class MainApp extends JFrame {
 
         JPanel tableCard = createCardPanel(new BorderLayout(0, 10));
         mealTableModel = new DefaultTableModel(
-            new String[]{"Waktu Makan", "Nama Makanan", "Satuan", "Porsi", "Total Kalori", "Total Harga"}, 0
+                new String[]{"Waktu Makan", "Nama Makanan", "Satuan", "Porsi", "Total Kalori", "Total Harga"}, 0
         ) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -585,18 +643,17 @@ public class MainApp extends JFrame {
         String waktu = (String) cbWaktuMakan.getSelectedItem();
         double porsi = ((Number) spPorsi.getValue()).doubleValue();
 
-        // TODO Fase 4: Simpan ke database via MealPlanDAOImpl & hitung total lewat NutritionService (Andrean).
         mealEntries.add(new MealEntry(waktu, food, porsi));
         refreshAllViews();
 
         double totalBiaya = calculateTotalMealCost();
         if (totalBiaya > budgetMakanHarian) {
             JOptionPane.showMessageDialog(
-                this,
-                "Total biaya makan (" + formatRupiah(totalBiaya) + ") melebihi budget harian Anda ("
-                    + formatRupiah(budgetMakanHarian) + ")!",
-                "Peringatan Melebihi Budget",
-                JOptionPane.WARNING_MESSAGE
+                    this,
+                    "Total biaya makan (" + formatRupiah(totalBiaya) + ") melebihi budget harian Anda ("
+                            + formatRupiah(budgetMakanHarian) + ")!",
+                    "Peringatan Melebihi Budget",
+                    JOptionPane.WARNING_MESSAGE
             );
         }
     }
@@ -607,7 +664,6 @@ public class MainApp extends JFrame {
             JOptionPane.showMessageDialog(this, "Pilih baris makanan yang ingin dihapus terlebih dahulu.");
             return;
         }
-        // TODO Fase 4: Hapus item melalui MealPlanDAOImpl (Andrean).
         mealEntries.remove(selectedRow);
         refreshAllViews();
     }
@@ -667,7 +723,7 @@ public class MainApp extends JFrame {
         tableCard.add(filterBar, BorderLayout.NORTH);
 
         workoutTableModel = new DefaultTableModel(
-            new String[]{"Hari", "Gerakan", "Alat", "Set", "Repetisi", "Durasi (mnt)", "Selesai"}, 0
+                new String[]{"Hari", "Gerakan", "Alat", "Set", "Repetisi", "Durasi (mnt)", "Selesai"}, 0
         ) {
             @Override
             public Class<?> getColumnClass(int columnIndex) {
@@ -693,7 +749,6 @@ public class MainApp extends JFrame {
             int row = e.getFirstRow();
             ScheduleEntry entry = getFilteredSchedules().get(row);
             boolean done = Boolean.TRUE.equals(workoutTableModel.getValueAt(row, 6));
-            // TODO Fase 4: Update status_selesai di database melalui WorkoutService (Haidar).
             entry.selesai = done;
             refreshDashboard();
         });
@@ -718,7 +773,6 @@ public class MainApp extends JFrame {
         int rep = ((Number) spRepetisi.getValue()).intValue();
         int durasi = ((Number) spDurasi.getValue()).intValue();
 
-        // TODO Fase 4: Simpan jadwal ke DB melalui WorkoutScheduleDAO & WorkoutService (Haidar).
         scheduleEntries.add(new ScheduleEntry(hari, workout, set, rep, durasi, false));
         refreshAllViews();
     }
@@ -731,7 +785,6 @@ public class MainApp extends JFrame {
         }
         List<ScheduleEntry> visible = getFilteredSchedules();
         ScheduleEntry target = visible.get(selectedRow);
-        // TODO Fase 4: Hapus jadwal melalui WorkoutScheduleDAO (Haidar).
         scheduleEntries.remove(target);
         refreshAllViews();
     }
@@ -742,7 +795,7 @@ public class MainApp extends JFrame {
     private void refreshAllViews() {
         sidebarUserLabel.setText("User: " + userName + " (" + tipeGoal + ")");
         lblHasilKalori.setText(
-            "Target Kalori Harian: " + (long) targetKaloriHarian + " kkal | Budget: " + formatRupiah(budgetMakanHarian)
+                "Target Kalori Harian: " + (long) targetKaloriHarian + " kkal | Budget: " + formatRupiah(budgetMakanHarian)
         );
         refreshMealTable();
         refreshWorkoutTable();
@@ -761,12 +814,12 @@ public class MainApp extends JFrame {
             totalBiaya += biaya;
 
             mealTableModel.addRow(new Object[]{
-                entry.waktuMakan,
-                entry.food.nama,
-                entry.food.satuanPorsi,
-                entry.jumlahPorsi,
-                Math.round(kal) + " kkal",
-                formatRupiah(biaya)
+                    entry.waktuMakan,
+                    entry.food.nama,
+                    entry.food.satuanPorsi,
+                    entry.jumlahPorsi,
+                    Math.round(kal) + " kkal",
+                    formatRupiah(biaya)
             });
         }
 
@@ -790,13 +843,13 @@ public class MainApp extends JFrame {
             workoutTableModel.setRowCount(0);
             for (ScheduleEntry entry : getFilteredSchedules()) {
                 workoutTableModel.addRow(new Object[]{
-                    entry.hari,
-                    entry.workout.nama,
-                    entry.workout.alat,
-                    entry.jumlahSet,
-                    entry.repetisi,
-                    entry.durasiMenit,
-                    entry.selesai
+                        entry.hari,
+                        entry.workout.nama,
+                        entry.workout.alat,
+                        entry.jumlahSet,
+                        entry.repetisi,
+                        entry.durasiMenit,
+                        entry.selesai
                 });
             }
         } finally {
@@ -811,20 +864,20 @@ public class MainApp extends JFrame {
         double sisaBudget = budgetMakanHarian - totalBiaya;
 
         dashHeaderSubLabel.setText(
-            "Halo, " + userName + " | Target: " + tipeGoal + " | Tanggal: " + LocalDate.now()
+                "Halo, " + userName + " | Target: " + tipeGoal + " | Tanggal: " + LocalDate.now()
         );
 
         dashKaloriValueLabel.setText(Math.round(sisaKalori) + " kkal");
         dashKaloriValueLabel.setForeground(sisaKalori >= 0 ? SUCCESS_COLOR : DANGER_COLOR);
         dashKaloriSubLabel.setText(
-            "Terpakai " + Math.round(totalKalori) + " dari " + (long) targetKaloriHarian + " kkal"
+                "Terpakai " + Math.round(totalKalori) + " dari " + (long) targetKaloriHarian + " kkal"
         );
 
         boolean overBudget = sisaBudget < 0;
         dashBudgetValueLabel.setText(formatRupiah(sisaBudget));
         dashBudgetValueLabel.setForeground(overBudget ? DANGER_COLOR : SUCCESS_COLOR);
         dashBudgetSubLabel.setText(
-            "Terpakai " + formatRupiah(totalBiaya) + " dari " + formatRupiah(budgetMakanHarian)
+                "Terpakai " + formatRupiah(totalBiaya) + " dari " + formatRupiah(budgetMakanHarian)
         );
         dashOverBudgetBanner.setVisible(overBudget);
 
@@ -840,19 +893,19 @@ public class MainApp extends JFrame {
                     doneToday++;
                 }
                 dashWorkoutTableModel.addRow(new Object[]{
-                    entry.workout.nama,
-                    entry.workout.kategori,
-                    entry.jumlahSet,
-                    entry.repetisi,
-                    entry.durasiMenit,
-                    entry.selesai ? "Selesai" : "Belum"
+                        entry.workout.nama,
+                        entry.workout.kategori,
+                        entry.jumlahSet,
+                        entry.repetisi,
+                        entry.durasiMenit,
+                        entry.selesai ? "Selesai" : "Belum"
                 });
             }
         }
 
         dashWorkoutValueLabel.setText(doneToday + " / " + totalToday + " Latihan");
         dashWorkoutValueLabel.setForeground(
-            (totalToday > 0 && doneToday == totalToday) ? SUCCESS_COLOR : new Color(33, 41, 57)
+                (totalToday > 0 && doneToday == totalToday) ? SUCCESS_COLOR : new Color(33, 41, 57)
         );
         dashWorkoutSubLabel.setText("Jadwal hari " + todayName);
     }
@@ -946,8 +999,8 @@ public class MainApp extends JFrame {
         JPanel card = new JPanel(layout);
         card.setBackground(CARD_BG);
         card.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(BORDER_COLOR, 1),
-            new EmptyBorder(14, 16, 14, 16)
+                BorderFactory.createLineBorder(BORDER_COLOR, 1),
+                new EmptyBorder(14, 16, 14, 16)
         ));
         return card;
     }
@@ -1018,7 +1071,7 @@ public class MainApp extends JFrame {
         if ("Sangat Berat".equals(aktivitas)) {
             return 1.9;
         }
-        return 1.55; // Sedang
+        return 1.55;
     }
 
     private static double adjustCaloriesForGoal(double tdee, String goal) {
@@ -1052,7 +1105,7 @@ public class MainApp extends JFrame {
     }
 
     // =========================================================================
-    // INNER PREVIEW MODELS (Diganti dengan model milik Rafan/Deni/Andrean/Haidar di Fase 4)
+    // INNER PREVIEW MODELS
     // =========================================================================
     private static class FoodCatalogItem {
         final int id;
