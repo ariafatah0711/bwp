@@ -2,12 +2,11 @@ package com.bodyweightplanner.model;
 
 import java.util.Set;
 
-public class WorkoutSchedule {
+public class WorkoutSchedule extends BaseEntity {
     private static final Set<String> VALID_HARI = Set.of(
             "SENIN", "SELASA", "RABU", "KAMIS", "JUMAT", "SABTU", "MINGGU"
     );
 
-    private int id;
     private int userId;
     private int workoutId;
     private String hariLatihan;
@@ -41,16 +40,8 @@ public class WorkoutSchedule {
     public WorkoutSchedule(int id, int userId, int workoutId, String hariLatihan,
                            int jumlahSet, int repetisi, int durasiMenit, boolean statusSelesai) {
         this(userId, workoutId, hariLatihan, jumlahSet, repetisi, durasiMenit);
-        this.id = id;
+        setId(id);
         this.statusSelesai = statusSelesai;
-    }
-
-    public int getId() {
-        return id;
-    }
-
-    public void setId(int id) {
-        this.id = id;
     }
 
     public int getUserId() {
@@ -98,8 +89,8 @@ public class WorkoutSchedule {
     }
 
     public void setRepetisi(int repetisi) {
-        if (repetisi <= 0) {
-            throw new IllegalArgumentException("Repetisi harus lebih dari 0.");
+        if (repetisi < 0) {
+            throw new IllegalArgumentException("Repetisi tidak boleh negatif (isi 0 untuk latihan durasi seperti Plank).");
         }
         this.repetisi = repetisi;
     }
@@ -140,9 +131,16 @@ public class WorkoutSchedule {
     }
 
     @Override
+    public String getRingkasan() {
+        String labelGerakan = (namaWorkout != null && !namaWorkout.isBlank()) ? namaWorkout : "Workout #" + workoutId;
+        return String.format("%s - %s (%dx%d, %d mnt) [%s]",
+                hariLatihan, labelGerakan, jumlahSet, repetisi, durasiMenit, statusSelesai ? "Selesai" : "Belum");
+    }
+
+    @Override
     public String toString() {
         return "WorkoutSchedule{" +
-                "id=" + id +
+                "id=" + getId() +
                 ", userId=" + userId +
                 ", workoutId=" + workoutId +
                 ", hariLatihan='" + hariLatihan + '\'' +

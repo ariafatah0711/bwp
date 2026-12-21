@@ -141,8 +141,8 @@ Master data gerakan workout umum (tanpa alat maupun alat sederhana).
 | :--- | :--- | :--- | :--- |
 | `id` | `SERIAL` | `PRIMARY KEY` | ID unik workout |
 | `nama_gerakan` | `VARCHAR(100)` | `NOT NULL` | Nama latihan/gerakan |
-| `kategori` | `VARCHAR(50)` | `NOT NULL` | Kategori otot/latihan (misal `Upper Body`, `Lower Body`, `Core`, `Cardio`, `Full Body`) |
-| `tingkat_kesulitan` | `VARCHAR(30)` | `NOT NULL, CHECK (tingkat_kesulitan IN ('Pemula', 'Menengah', 'Lanjutan'))` | Level kesulitan |
+| `kategori` | `VARCHAR(50)` | `NOT NULL, CHECK (UPPER(kategori) IN ('STRENGTH', 'CARDIO', 'CORE', 'FLEXIBILITY'))` | Kategori latihan (selaras `Workout.java`) |
+| `tingkat_kesulitan` | `VARCHAR(30)` | `NOT NULL, CHECK (UPPER(tingkat_kesulitan) IN ('PEMULA', 'MENENGAH', 'LANJUTAN'))` | Level kesulitan |
 | `alat_dibutuhkan` | `VARCHAR(100)` | `NOT NULL DEFAULT 'Tanpa Alat'` | Alat sederhana atau tanpa alat |
 | `kalori_terbakar` | `DOUBLE PRECISION` | `NOT NULL, CHECK (kalori_terbakar >= 0)` | Estimasi kalori terbakar per sesi |
 
@@ -179,4 +179,5 @@ Hal-hal berikut ditambahkan/disesuaikan di `database/schema.sql` agar semua modu
 - **Untuk Rafan (`users`):** Ditambahkan `jenis_kelamin` (`'L'` / `'P'`) dan `tingkat_aktivitas` (`'Sedentari'`, `'Ringan'`, `'Sedang'`, `'Berat'`, `'Sangat Berat'`) supaya rumus BMR (Mifflin-St Jeor) & TDEE lengkap saat registrasi.
 - **Untuk Deni (`foods`):** Ditambahkan `satuan_porsi` (misal `'100 gram'`, `'1 butir'`) agar nilai kalori dan harga di katalog jelas ukurannya bagi user.
 - **Untuk Andrean (`meal_plans` & `meal_plan_items`):** Ditambahkan `UNIQUE (user_id, tanggal)` di `meal_plans` agar 1 user hanya memiliki 1 header per tanggal, serta opsi `'Camilan'` di `waktu_makan` selain `'Sarapan'`, `'Makan Siang'`, `'Makan Malam'`.
-- **Untuk Haidar (`workout_schedules`):** `repetisi` dibuat `CHECK (repetisi >= 0)` agar gerakan berbasis waktu seperti *Plank* bisa diisi `repetisi = 0` dengan `durasi_menit > 0`.
+- **Untuk Haidar (`workouts` & `workout_schedules`):** `kategori` diselaraskan ke `'STRENGTH'`, `'CARDIO'`, `'CORE'`, `'FLEXIBILITY'`; `tingkat_kesulitan` memakai CHECK case-insensitive (`UPPER(...)`); dan `repetisi` di `workout_schedules` & `WorkoutSchedule.java` dibuat `>= 0` agar gerakan berbasis waktu seperti *Plank* bisa diisi `repetisi = 0` dengan `durasi_menit > 0`.
+- **Jumlah seed data:** Seluruh 6 tabel kini memiliki **minimal 5 baris data contoh** (`users`: 5, `foods`: 13, `meal_plans`: 5, `meal_plan_items`: 21, `workouts`: 10, `workout_schedules`: 10) sesuai ketentuan `final_project_PBO.pdf`.

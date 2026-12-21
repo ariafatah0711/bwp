@@ -2,11 +2,10 @@ package com.bodyweightplanner.model;
 
 import java.time.LocalDateTime;
 
-public class User {
+public class User extends BaseEntity {
     public static final String DEFAULT_JENIS_KELAMIN = "L";
     public static final String DEFAULT_TINGKAT_AKTIVITAS = "Sedang";
 
-    private int id;
     private String nama;
     private double beratBadan;
     private double tinggiBadan;
@@ -59,15 +58,14 @@ public class User {
         this.createdAt = createdAt;
     }
 
+    @Override
     public int getId() {
-        return id;
+        return super.getId();
     }
 
+    @Override
     public void setId(int id) {
-        if (id < 0) {
-            throw new IllegalArgumentException("ID tidak boleh negatif.");
-        }
-        this.id = id;
+        super.setId(id);
     }
 
     public String getNama() {
@@ -200,10 +198,16 @@ public class User {
     }
 
     @Override
+    public String getRingkasan() {
+        return String.format("%s (%s, Target %.0f kkal, Budget Rp %.0f)",
+                nama, tipeGoal, targetKaloriHarian, budgetMakanHarian);
+    }
+
+    @Override
     public String toString() {
         return String.format(
                 "User{id=%d, nama='%s', berat=%.1f kg, tinggi=%.1f cm, umur=%d, jk='%s', aktivitas='%s', budget=Rp%.2f, goal=%s, targetKalori=%.1f kkal, createdAt=%s}",
-                id, nama, beratBadan, tinggiBadan, umur, jenisKelamin, tingkatAktivitas,
+                getId(), nama, beratBadan, tinggiBadan, umur, jenisKelamin, tingkatAktivitas,
                 budgetMakanHarian, tipeGoal, targetKaloriHarian, createdAt
         );
     }

@@ -1,10 +1,7 @@
 package com.bodyweightplanner.model;
 
-public class Food {
-    private int id;
-    private String namaMakanan;
+public class Food extends CatalogItem {
     private double hargaEstimasi;
-    private double kalori;
     private double protein;
     private double karbo;
     private double lemak;
@@ -28,7 +25,7 @@ public class Food {
     public Food(int id, String namaMakanan, double hargaEstimasi, double kalori,
                 double protein, double karbo, double lemak, String satuanPorsi) {
         this(namaMakanan, hargaEstimasi, kalori, protein, karbo, lemak, satuanPorsi);
-        this.id = id;
+        setId(id);
     }
 
     private void validateNonNegative(double value, String fieldName) {
@@ -37,23 +34,15 @@ public class Food {
         }
     }
 
-    public int getId() {
-        return id;
-    }
-
-    public void setId(int id) {
-        this.id = id;
-    }
-
     public String getNamaMakanan() {
-        return namaMakanan;
+        return getNama();
     }
 
     public void setNamaMakanan(String namaMakanan) {
         if (namaMakanan == null || namaMakanan.isBlank()) {
             throw new IllegalArgumentException("Nama makanan tidak boleh kosong.");
         }
-        this.namaMakanan = namaMakanan.trim();
+        setNama(namaMakanan);
     }
 
     public double getHargaEstimasi() {
@@ -65,13 +54,15 @@ public class Food {
         this.hargaEstimasi = hargaEstimasi;
     }
 
+    @Override
     public double getKalori() {
-        return kalori;
+        return super.getKalori();
     }
 
+    @Override
     public void setKalori(double kalori) {
         validateNonNegative(kalori, "Kalori");
-        this.kalori = kalori;
+        super.setKalori(kalori);
     }
 
     public double getProtein() {
@@ -114,7 +105,18 @@ public class Food {
     }
 
     @Override
+    public String getTipeKalori() {
+        return "Kalori Masuk";
+    }
+
+    @Override
+    public String getRingkasan() {
+        return String.format("%s [%s] - %.0f kkal | Rp %.0f (%s)",
+                getNamaMakanan(), getTipeKalori(), getKalori(), hargaEstimasi, satuanPorsi);
+    }
+
+    @Override
     public String toString() {
-        return String.format("%s (%.0f kkal | Rp %.0f)", namaMakanan, kalori, hargaEstimasi);
+        return String.format("%s (%.0f kkal | Rp %.0f)", getNamaMakanan(), getKalori(), hargaEstimasi);
     }
 }

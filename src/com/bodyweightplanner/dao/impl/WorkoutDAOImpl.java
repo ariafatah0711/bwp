@@ -1,6 +1,6 @@
 package com.bodyweightplanner.dao.impl;
 
-import com.bodyweightplanner.config.DatabaseConnection;
+import com.bodyweightplanner.util.KoneksiDB;
 import com.bodyweightplanner.dao.WorkoutDAO;
 import com.bodyweightplanner.model.Workout;
 
@@ -15,7 +15,7 @@ import java.util.List;
 public class WorkoutDAOImpl implements WorkoutDAO {
 
     private Connection getConnection() throws SQLException {
-        return DatabaseConnection.getInstance().getConnection();
+        return KoneksiDB.getConnection();
     }
 
     @Override
@@ -24,23 +24,25 @@ public class WorkoutDAOImpl implements WorkoutDAO {
                 INSERT INTO workouts (nama_gerakan, kategori, tingkat_kesulitan, alat_dibutuhkan, kalori_terbakar)
                 VALUES (?, ?, ?, ?, ?)
                 """;
-        try (Connection conn = getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+        try {
+            Connection conn = getConnection();
+            try (PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
-            ps.setString(1, workout.getNamaWorkout());
-            ps.setString(2, workout.getKategori());
-            ps.setString(3, workout.getTingkatKesulitan());
-            ps.setString(4, workout.getAlatDibutuhkan());
-            ps.setDouble(5, workout.getKaloriPerSesi());
+                ps.setString(1, workout.getNamaWorkout());
+                ps.setString(2, workout.getKategori());
+                ps.setString(3, workout.getTingkatKesulitan());
+                ps.setString(4, workout.getAlatDibutuhkan());
+                ps.setDouble(5, workout.getKaloriPerSesi());
 
-            int affectedRows = ps.executeUpdate();
-            if (affectedRows > 0) {
-                try (ResultSet rs = ps.getGeneratedKeys()) {
-                    if (rs.next()) {
-                        workout.setId(rs.getInt(1));
+                int affectedRows = ps.executeUpdate();
+                if (affectedRows > 0) {
+                    try (ResultSet rs = ps.getGeneratedKeys()) {
+                        if (rs.next()) {
+                            workout.setId(rs.getInt(1));
+                        }
                     }
+                    return true;
                 }
-                return true;
             }
         } catch (SQLException e) {
             System.err.println("Gagal menambah workout: " + e.getMessage());
@@ -51,13 +53,15 @@ public class WorkoutDAOImpl implements WorkoutDAO {
     @Override
     public Workout getById(int id) {
         String sql = "SELECT * FROM workouts WHERE id = ?";
-        try (Connection conn = getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try {
+            Connection conn = getConnection();
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            ps.setInt(1, id);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    return mapResultSetToWorkout(rs);
+                ps.setInt(1, id);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        return mapResultSetToWorkout(rs);
+                    }
                 }
             }
         } catch (SQLException e) {
@@ -70,12 +74,14 @@ public class WorkoutDAOImpl implements WorkoutDAO {
     public List<Workout> getAll() {
         List<Workout> workouts = new ArrayList<>();
         String sql = "SELECT * FROM workouts ORDER BY id ASC";
-        try (Connection conn = getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+        try {
+            Connection conn = getConnection();
+            try (PreparedStatement ps = conn.prepareStatement(sql);
+                 ResultSet rs = ps.executeQuery()) {
 
-            while (rs.next()) {
-                workouts.add(mapResultSetToWorkout(rs));
+                while (rs.next()) {
+                    workouts.add(mapResultSetToWorkout(rs));
+                }
             }
         } catch (SQLException e) {
             System.err.println("Gagal mengambil semua data workout: " + e.getMessage());
@@ -87,13 +93,15 @@ public class WorkoutDAOImpl implements WorkoutDAO {
     public List<Workout> getByKategori(String kategori) {
         List<Workout> workouts = new ArrayList<>();
         String sql = "SELECT * FROM workouts WHERE UPPER(kategori) = UPPER(?) ORDER BY nama_gerakan ASC";
-        try (Connection conn = getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try {
+            Connection conn = getConnection();
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            ps.setString(1, kategori.trim());
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    workouts.add(mapResultSetToWorkout(rs));
+                ps.setString(1, kategori.trim());
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        workouts.add(mapResultSetToWorkout(rs));
+                    }
                 }
             }
         } catch (SQLException e) {
@@ -106,13 +114,15 @@ public class WorkoutDAOImpl implements WorkoutDAO {
     public List<Workout> getByTingkatKesulitan(String tingkatKesulitan) {
         List<Workout> workouts = new ArrayList<>();
         String sql = "SELECT * FROM workouts WHERE UPPER(tingkat_kesulitan) = UPPER(?) ORDER BY nama_gerakan ASC";
-        try (Connection conn = getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try {
+            Connection conn = getConnection();
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            ps.setString(1, tingkatKesulitan.trim());
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    workouts.add(mapResultSetToWorkout(rs));
+                ps.setString(1, tingkatKesulitan.trim());
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        workouts.add(mapResultSetToWorkout(rs));
+                    }
                 }
             }
         } catch (SQLException e) {
@@ -129,17 +139,19 @@ public class WorkoutDAOImpl implements WorkoutDAO {
                     alat_dibutuhkan = ?, kalori_terbakar = ?
                 WHERE id = ?
                 """;
-        try (Connection conn = getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try {
+            Connection conn = getConnection();
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            ps.setString(1, workout.getNamaWorkout());
-            ps.setString(2, workout.getKategori());
-            ps.setString(3, workout.getTingkatKesulitan());
-            ps.setString(4, workout.getAlatDibutuhkan());
-            ps.setDouble(5, workout.getKaloriPerSesi());
-            ps.setInt(6, workout.getId());
+                ps.setString(1, workout.getNamaWorkout());
+                ps.setString(2, workout.getKategori());
+                ps.setString(3, workout.getTingkatKesulitan());
+                ps.setString(4, workout.getAlatDibutuhkan());
+                ps.setDouble(5, workout.getKaloriPerSesi());
+                ps.setInt(6, workout.getId());
 
-            return ps.executeUpdate() > 0;
+                return ps.executeUpdate() > 0;
+            }
         } catch (SQLException e) {
             System.err.println("Gagal memperbarui workout: " + e.getMessage());
         }
@@ -149,11 +161,13 @@ public class WorkoutDAOImpl implements WorkoutDAO {
     @Override
     public boolean delete(int id) {
         String sql = "DELETE FROM workouts WHERE id = ?";
-        try (Connection conn = getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try {
+            Connection conn = getConnection();
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            ps.setInt(1, id);
-            return ps.executeUpdate() > 0;
+                ps.setInt(1, id);
+                return ps.executeUpdate() > 0;
+            }
         } catch (SQLException e) {
             if ("23503".equals(e.getSQLState())) {
                 System.err.println("Workout tidak dapat dihapus karena masih digunakan dalam jadwal latihan pengguna.");

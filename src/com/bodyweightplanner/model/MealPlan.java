@@ -5,9 +5,8 @@ import java.time.LocalDate;
 /**
  * Merepresentasikan header rencana makan harian pada tabel {@code meal_plans}.
  */
-public class MealPlan {
+public class MealPlan extends BaseEntity {
 
-    private int id;
     private int userId;
     private LocalDate tanggal;
     private double totalKalori;
@@ -46,15 +45,14 @@ public class MealPlan {
         }
     }
 
+    @Override
     public int getId() {
-        return id;
+        return super.getId();
     }
 
+    @Override
     public void setId(int id) {
-        if (id < 0) {
-            throw new IllegalArgumentException("ID meal plan tidak boleh negatif.");
-        }
-        this.id = id;
+        super.setId(id);
     }
 
     public int getUserId() {
@@ -98,10 +96,16 @@ public class MealPlan {
     }
 
     @Override
+    public String getRingkasan() {
+        return String.format("MealPlan %s (User #%d) - %.0f kkal | Rp %.0f",
+                tanggal, userId, totalKalori, totalBiaya);
+    }
+
+    @Override
     public String toString() {
         return String.format(
             "MealPlan{id=%d, userId=%d, tanggal=%s, totalKalori=%.1f kkal, totalBiaya=Rp%.2f}",
-            id, userId, tanggal, totalKalori, totalBiaya
+            getId(), userId, tanggal, totalKalori, totalBiaya
         );
     }
 }

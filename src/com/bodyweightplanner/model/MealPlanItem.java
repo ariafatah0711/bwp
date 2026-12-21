@@ -3,14 +3,13 @@ package com.bodyweightplanner.model;
 /**
  * Merepresentasikan detail item makanan pada tabel {@code meal_plan_items}.
  */
-public class MealPlanItem {
+public class MealPlanItem extends BaseEntity {
 
     public static final String WAKTU_SARAPAN = "Sarapan";
     public static final String WAKTU_MAKAN_SIANG = "Makan Siang";
     public static final String WAKTU_MAKAN_MALAM = "Makan Malam";
     public static final String WAKTU_CAMILAN = "Camilan";
 
-    private int id;
     private int mealPlanId;
     private int foodId;
     private String waktuMakan;
@@ -46,15 +45,14 @@ public class MealPlanItem {
             || WAKTU_CAMILAN.equals(trimmed);
     }
 
+    @Override
     public int getId() {
-        return id;
+        return super.getId();
     }
 
+    @Override
     public void setId(int id) {
-        if (id < 0) {
-            throw new IllegalArgumentException("ID item rencana makan tidak boleh negatif.");
-        }
-        this.id = id;
+        super.setId(id);
     }
 
     public int getMealPlanId() {
@@ -107,10 +105,15 @@ public class MealPlanItem {
     }
 
     @Override
+    public String getRingkasan() {
+        return String.format("%s - Food #%d (%.2f porsi)", waktuMakan, foodId, jumlahPorsi);
+    }
+
+    @Override
     public String toString() {
         return String.format(
             "MealPlanItem{id=%d, mealPlanId=%d, foodId=%d, waktuMakan='%s', jumlahPorsi=%.2f}",
-            id, mealPlanId, foodId, waktuMakan, jumlahPorsi
+            getId(), mealPlanId, foodId, waktuMakan, jumlahPorsi
         );
     }
 }

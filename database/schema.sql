@@ -4,6 +4,9 @@
 -- Jalankan pada database target, misalnya:
 --   createdb bodyweight_planner
 --   psql -U postgres -d bodyweight_planner -f database/schema.sql
+--
+-- Atau otomatis lewat Docker Compose:
+--   docker compose up -d
 -- ============================================================================
 
 DROP TABLE IF EXISTS workout_schedules, meal_plan_items, meal_plans, workouts, foods, users CASCADE;
@@ -62,9 +65,10 @@ CREATE TABLE meal_plan_items (
 CREATE TABLE workouts (
     id                SERIAL PRIMARY KEY,
     nama_gerakan      VARCHAR(100) NOT NULL,
-    kategori          VARCHAR(50) NOT NULL,
+    kategori          VARCHAR(50) NOT NULL
+                      CHECK (UPPER(kategori) IN ('STRENGTH', 'CARDIO', 'CORE', 'FLEXIBILITY')),
     tingkat_kesulitan VARCHAR(30) NOT NULL
-                      CHECK (tingkat_kesulitan IN ('Pemula', 'Menengah', 'Lanjutan')),
+                      CHECK (UPPER(tingkat_kesulitan) IN ('PEMULA', 'MENENGAH', 'LANJUTAN')),
     alat_dibutuhkan   VARCHAR(100) NOT NULL DEFAULT 'Tanpa Alat',
     kalori_terbakar   DOUBLE PRECISION NOT NULL CHECK (kalori_terbakar >= 0)
 );
@@ -89,7 +93,7 @@ CREATE INDEX idx_meal_plan_items_food_id ON meal_plan_items(food_id);
 CREATE INDEX idx_workout_schedules_user_hari ON workout_schedules(user_id, hari);
 
 -- ============================================================================
--- Seed Data Dummy: Makanan Lokal (12 item)
+-- Seed Data Dummy: Makanan Lokal (13 item)
 -- ============================================================================
 INSERT INTO foods (nama_makanan, harga_estimasi, kalori, protein, karbo, lemak, satuan_porsi) VALUES
 ('Nasi Putih',          4000.00, 175.0,  4.0, 38.0,  0.5, '1 centong (150g)'),
@@ -104,42 +108,99 @@ INSERT INTO foods (nama_makanan, harga_estimasi, kalori, protein, karbo, lemak, 
 ('Susu UHT Low Fat',    7500.00, 130.0,  8.0, 12.0,  5.0, '1 kotak (250ml)'),
 ('Roti Gandum',         4500.00, 138.0,  5.6, 24.0,  2.2, '2 lembar'),
 ('Kacang Tanah Rebus',  4000.00, 160.0,  7.0,  6.0, 13.0, '1 genggam (50g)'),
-('Telur Dadar Warung', 5000.00, 135, 6.0, 0.6, 5.3, 1 Butir);
+('Telur Dadar Warung',  5000.00, 135.0,  6.0,  0.6,  5.3, '1 butir');
+
 -- ============================================================================
--- Seed Data Dummy: Katalog Workout Umum (10 gerakan)
+-- Seed Data Dummy: Katalog Workout Umum (10 gerakan - selaras Workout.java)
 -- ============================================================================
 INSERT INTO workouts (nama_gerakan, kategori, tingkat_kesulitan, alat_dibutuhkan, kalori_terbakar) VALUES
-('Push-up',            'Upper Body', 'Pemula',   'Tanpa Alat',     75.0),
-('Bodyweight Squat',   'Lower Body', 'Pemula',   'Tanpa Alat',     90.0),
-('Plank',              'Core',       'Pemula',   'Matras / Tanpa Alat', 45.0),
-('Walking Lunges',     'Lower Body', 'Pemula',   'Tanpa Alat',     85.0),
-('Jumping Jacks',      'Cardio',     'Pemula',   'Tanpa Alat',    110.0),
-('Burpees',            'Full Body',  'Menengah', 'Tanpa Alat',    140.0),
-('Mountain Climbers',  'Core',       'Menengah', 'Tanpa Alat',    100.0),
-('Crunch / Sit-up',    'Core',       'Pemula',   'Matras / Tanpa Alat', 60.0),
-('Pull-up',            'Upper Body', 'Lanjutan', 'Pull-up Bar',   120.0),
-('Dumbbell Bicep Curl','Upper Body', 'Pemula',   'Dumbbell Ringan', 65.0);
+('Push-up',             'STRENGTH',    'PEMULA',   'Tanpa Alat',          75.0),
+('Bodyweight Squat',    'STRENGTH',    'PEMULA',   'Tanpa Alat',          90.0),
+('Plank',               'CORE',        'PEMULA',   'Matras / Tanpa Alat', 45.0),
+('Walking Lunges',      'STRENGTH',    'PEMULA',   'Tanpa Alat',          85.0),
+('Jumping Jacks',       'CARDIO',      'PEMULA',   'Tanpa Alat',         110.0),
+('Burpees',             'CARDIO',      'MENENGAH', 'Tanpa Alat',         140.0),
+('Mountain Climbers',   'CORE',        'MENENGAH', 'Tanpa Alat',         100.0),
+('Crunch / Sit-up',     'CORE',        'PEMULA',   'Matras / Tanpa Alat', 60.0),
+('Pull-up',             'STRENGTH',    'LANJUTAN', 'Pull-up Bar',        120.0),
+('Cat-Cow Stretching',  'FLEXIBILITY', 'PEMULA',   'Matras',              35.0);
 
 -- ============================================================================
--- Seed Data Contoh User & Rencana Awal (Untuk Uji Cepat DAO/UI)
+-- Seed Data Dummy: Pengguna (5 baris)
 -- ============================================================================
 INSERT INTO users (nama, berat_badan, tinggi_badan, umur, jenis_kelamin, tingkat_aktivitas, budget_makan_harian, tipe_goal, target_kalori_harian) VALUES
-('Mahasiswa Contoh', 65.0, 170.0, 21, 'L', 'Sedang', 35000.00, 'Bulking', 2780.0);
+('Aria Fatah',   65.0, 170.0, 21, 'L', 'Sedang',   35000.00, 'Bulking',  2900.0),
+('Rafan Asfa',   74.0, 172.0, 21, 'L', 'Ringan',   30000.00, 'Cutting',  1900.0),
+('Deni Maulana', 68.0, 173.0, 20, 'L', 'Sedang',   28000.00, 'Maintain', 2550.0),
+('Andrean',      60.0, 168.0, 21, 'L', 'Berat',    40000.00, 'Bulking',  3100.0),
+('Haidar',       70.0, 175.0, 22, 'L', 'Sedang',   32000.00, 'Maintain', 2600.0);
 
+-- ============================================================================
+-- Seed Data Dummy: Header Rencana Makan (5 baris)
+-- ============================================================================
 INSERT INTO meal_plans (user_id, tanggal, total_kalori, total_biaya) VALUES
-(1, CURRENT_DATE, 829.0, 33500.00);
+(1, CURRENT_DATE, 0, 0),
+(2, CURRENT_DATE, 0, 0),
+(3, CURRENT_DATE, 0, 0),
+(4, CURRENT_DATE, 0, 0),
+(5, CURRENT_DATE, 0, 0);
 
+-- ============================================================================
+-- Seed Data Dummy: Detail Item Rencana Makan (14 baris)
+-- ============================================================================
 INSERT INTO meal_plan_items (meal_plan_id, food_id, waktu_makan, jumlah_porsi) VALUES
+-- Aria (plan 1)
 (1, 9,  'Sarapan',     1.0),
 (1, 2,  'Sarapan',     2.0),
 (1, 1,  'Makan Siang', 1.0),
 (1, 5,  'Makan Siang', 1.0),
 (1, 3,  'Makan Malam', 1.0),
-(1, 7,  'Makan Malam', 1.0);
+(1, 7,  'Makan Malam', 1.0),
+-- Rafan (plan 2)
+(2, 11, 'Sarapan',     1.0),
+(2, 1,  'Makan Siang', 1.0),
+(2, 6,  'Makan Siang', 1.0),
+(2, 4,  'Makan Malam', 1.0),
+-- Deni (plan 3)
+(3, 13, 'Sarapan',     1.0),
+(3, 1,  'Makan Siang', 2.0),
+(3, 5,  'Makan Malam', 1.0),
+-- Andrean (plan 4 - sengaja contoh melebihi budget untuk uji peringatan bila ditambah)
+(4, 9,  'Sarapan',     1.0),
+(4, 10, 'Sarapan',     1.0),
+(4, 5,  'Makan Siang', 2.0),
+(4, 1,  'Makan Siang', 2.0),
+-- Haidar (plan 5)
+(5, 8,  'Sarapan',     1.0),
+(5, 1,  'Makan Siang', 1.0),
+(5, 6,  'Makan Malam', 1.0),
+(5, 12, 'Camilan',     1.0);
 
+-- Sinkronisasi total_kalori & total_biaya agar 100% akurat sesuai SUM(foods * porsi)
+UPDATE meal_plans mp
+SET total_kalori = agg.total_kalori,
+    total_biaya  = agg.total_biaya
+FROM (
+    SELECT mpi.meal_plan_id,
+           COALESCE(SUM(f.kalori * mpi.jumlah_porsi), 0) AS total_kalori,
+           COALESCE(SUM(f.harga_estimasi * mpi.jumlah_porsi), 0) AS total_biaya
+    FROM meal_plan_items mpi
+    JOIN foods f ON f.id = mpi.food_id
+    GROUP BY mpi.meal_plan_id
+) agg
+WHERE mp.id = agg.meal_plan_id;
 
+-- ============================================================================
+-- Seed Data Dummy: Jadwal Workout Mingguan (10 baris)
+-- ============================================================================
 INSERT INTO workout_schedules (user_id, workout_id, hari, jumlah_set, repetisi, durasi_menit, status_selesai) VALUES
-(1, 1, 'Senin', 3, 12, 15, TRUE),
-(1, 2, 'Senin', 3, 15, 15, FALSE),
-(1, 3, 'Senin', 3,  0, 10, FALSE),
-(1, 5, 'Rabu',  4, 30, 20, FALSE);
+(1, 1,  'Senin',  3, 12, 15, TRUE),
+(1, 2,  'Senin',  3, 15, 15, FALSE),
+(1, 3,  'Senin',  3,  0, 10, FALSE),
+(1, 5,  'Rabu',   4, 30, 20, FALSE),
+(2, 5,  'Selasa', 4, 25, 20, TRUE),
+(2, 7,  'Kamis',  3, 20, 15, FALSE),
+(3, 1,  'Senin',  3, 10, 15, TRUE),
+(3, 8,  'Rabu',   3, 15, 12, FALSE),
+(4, 9,  'Jumat',  4,  8, 25, FALSE),
+(5, 10, 'Sabtu',  3, 10, 15, TRUE);

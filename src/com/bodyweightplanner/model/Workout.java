@@ -2,7 +2,7 @@ package com.bodyweightplanner.model;
 
 import java.util.Set;
 
-public class Workout {
+public class Workout extends CatalogItem {
     private static final Set<String> VALID_KATEGORI = Set.of(
             "STRENGTH", "CARDIO", "CORE", "FLEXIBILITY"
     );
@@ -10,12 +10,9 @@ public class Workout {
             "PEMULA", "MENENGAH", "LANJUTAN"
     );
 
-    private int id;
-    private String namaWorkout;
     private String kategori;
     private String tingkatKesulitan;
     private String alatDibutuhkan;
-    private double kaloriPerSesi;
     private String deskripsiGerakan;
 
     // Constructor kosong
@@ -37,26 +34,18 @@ public class Workout {
     public Workout(int id, String namaWorkout, String kategori, String tingkatKesulitan,
                    String alatDibutuhkan, double kaloriPerSesi, String deskripsiGerakan) {
         this(namaWorkout, kategori, tingkatKesulitan, alatDibutuhkan, kaloriPerSesi, deskripsiGerakan);
-        this.id = id;
-    }
-
-    public int getId() {
-        return id;
-    }
-
-    public void setId(int id) {
-        this.id = id;
+        setId(id);
     }
 
     public String getNamaWorkout() {
-        return namaWorkout;
+        return getNama();
     }
 
     public void setNamaWorkout(String namaWorkout) {
         if (namaWorkout == null || namaWorkout.isBlank()) {
             throw new IllegalArgumentException("Nama workout tidak boleh kosong.");
         }
-        this.namaWorkout = namaWorkout.trim();
+        setNama(namaWorkout);
     }
 
     public String getKategori() {
@@ -96,14 +85,14 @@ public class Workout {
     }
 
     public double getKaloriPerSesi() {
-        return kaloriPerSesi;
+        return getKalori();
     }
 
     public void setKaloriPerSesi(double kaloriPerSesi) {
         if (kaloriPerSesi < 0) {
             throw new IllegalArgumentException("Kalori per sesi tidak boleh negatif.");
         }
-        this.kaloriPerSesi = kaloriPerSesi;
+        setKalori(kaloriPerSesi);
     }
 
     public String getDeskripsiGerakan() {
@@ -115,14 +104,18 @@ public class Workout {
     }
 
     @Override
+    public String getTipeKalori() {
+        return "Kalori Terbakar";
+    }
+
+    @Override
+    public String getRingkasan() {
+        return String.format("%s [%s - %s] %.0f kkal (%s)",
+                getNamaWorkout(), kategori, tingkatKesulitan, getKaloriPerSesi(), getTipeKalori());
+    }
+
+    @Override
     public String toString() {
-        return "Workout{" +
-                "id=" + id +
-                ", namaWorkout='" + namaWorkout + '\'' +
-                ", kategori='" + kategori + '\'' +
-                ", tingkatKesulitan='" + tingkatKesulitan + '\'' +
-                ", alatDibutuhkan='" + alatDibutuhkan + '\'' +
-                ", kaloriPerSesi=" + kaloriPerSesi +
-                '}';
+        return String.format("%s [%s - %s]", getNamaWorkout(), kategori, alatDibutuhkan);
     }
 }
