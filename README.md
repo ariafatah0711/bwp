@@ -48,7 +48,7 @@ pbo_project_uas/
 │   ├── dao/                    # Interface DAO
 │   │   └── impl/               # Implementasi DAO (PostgreSQL JDBC)
 │   ├── model/                  # BaseEntity, CatalogItem, User, Food, MealPlan, MealPlanItem, Workout, WorkoutSchedule
-│   ├── service/                # UserService, NutritionService, WorkoutService, ReportService
+│   ├── service/                # business logic dan aturan aplikasi: UserService, NutritionService, WorkoutService, ReportService
 │   ├── ui/                     # MainApp (GUI Java Swing 7 halaman)
 │   │   ├── theme/              # AppTheme (FlatLaf setup, token warna & tipografi)
 │   │   └── components/         # Komponen reusable (KpiCard, RoundedPanel, SidebarNavButton, StatusBadgeRenderer, AlertBanner, UIHelper)
